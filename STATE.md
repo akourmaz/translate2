@@ -3,8 +3,8 @@
 ## Current Position
 
 - **Milestone:** 1 — MVP
-- **Phase:** 1 — Audio Capture + Speech-to-Text
-- **Status:** Not started
+- **Phase:** 5 — All phases complete
+- **Status:** Ready for deploy
 - **Last updated:** 2026-03-02
 
 ## Decisions Log

@@ -6,7 +6,7 @@
 
 ---
 
-### Phase 1: Audio Capture + Speech-to-Text ⬜
+### Phase 1: Audio Capture + Speech-to-Text ✅
 **Requirements:** R1, R2
 **Description:** Захват аудио с микрофона в браузере и потоковая транскрипция через Deepgram WebSocket. Базовая Next.js структура проекта.
 **Deliverables:**
@@ -18,7 +18,7 @@
 
 ---
 
-### Phase 2: Translation Pipeline ⬜
+### Phase 2: Translation Pipeline ✅
 **Requirements:** R3, R8
 **Description:** Перевод распознанного текста через Groq API с сохранением санскритских терминов.
 **Deliverables:**
@@ -30,7 +30,7 @@
 
 ---
 
-### Phase 3: Display UI ⬜
+### Phase 3: Display UI ✅
 **Requirements:** R4, R5, R9, R13
 **Description:** Красивый, читаемый интерфейс вывода переведённого текста.
 **Deliverables:**
@@ -42,7 +42,7 @@
 
 ---
 
-### Phase 4: Controls + Polish ⬜
+### Phase 4: Controls + Polish ✅
 **Requirements:** R6, R7, R11, R12, R14
 **Description:** Управление трансляцией и финальная полировка UI.
 **Deliverables:**
@@ -54,7 +54,7 @@
 
 ---
 
-### Phase 5: Deploy + Integration Test ⬜
+### Phase 5: Deploy + Integration Test ✅
 **Requirements:** R10, R15, R16
 **Description:** Деплой на Vercel, сквозное тестирование, опциональные фичи.
 **Deliverables:**
@@ -70,8 +70,8 @@
 
 | Phase | Status | Plans | Executed |
 |-------|--------|-------|----------|
-| 1 | ⬜ Not started | 0 | 0 |
-| 2 | ⬜ Not started | 0 | 0 |
-| 3 | ⬜ Not started | 0 | 0 |
-| 4 | ⬜ Not started | 0 | 0 |
-| 5 | ⬜ Not started | 0 | 0 |
+| 1 | ✅ Complete | 1 | 1 |
+| 2 | ✅ Complete | 1 | 1 |
+| 3 | ✅ Complete | 1 | 1 |
+| 4 | ✅ Complete | 1 | 1 |
+| 5 | ✅ Complete | 1 | 1 |
