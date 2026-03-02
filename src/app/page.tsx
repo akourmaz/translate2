@@ -4,7 +4,7 @@ import { useState, useCallback, useRef } from 'react';
 import { useAudioCapture } from '@/hooks/useAudioCapture';
 import { useDeepgramSTT } from '@/hooks/useDeepgramSTT';
 import { useTranslation } from '@/hooks/useTranslation';
-import { TranscriptionView } from '@/components/TranscriptionView';
+import { LiveDisplay } from '@/components/LiveDisplay';
 import { StatusIndicator } from '@/components/StatusIndicator';
 import type { TranscriptSegment, TranslatedSegment, LanguageDirection, ConnectionStatus } from '@/types';
 
@@ -13,6 +13,7 @@ export default function Home() {
   const [translatedSegments, setTranslatedSegments] = useState<TranslatedSegment[]>([]);
   const [streamingText, setStreamingText] = useState<{ id: string; text: string } | null>(null);
   const [direction, setDirection] = useState<LanguageDirection>('ru-en');
+  const [fontSize, setFontSize] = useState(48);
   const [status, setStatus] = useState<ConnectionStatus>('idle');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -120,9 +121,7 @@ export default function Home() {
   return (
     <main className="relative min-h-screen flex flex-col">
       {/* Translation display area */}
-      <div className="flex-1 flex items-end justify-center">
-        <TranscriptionView segments={displaySegments} interimText={displayInterim} />
-      </div>
+      <LiveDisplay segments={displaySegments} interimText={displayInterim} fontSize={fontSize} />
 
       {/* Error message */}
       {displayError && (
@@ -133,6 +132,23 @@ export default function Home() {
 
       {/* Controls */}
       <div className="fixed bottom-6 right-6 flex items-center gap-4">
+        {/* Font size */}
+        <div className="flex items-center gap-1">
+          {([36, 48, 64] as const).map((size) => (
+            <button
+              key={size}
+              onClick={() => setFontSize(size)}
+              className={`w-8 h-8 rounded text-xs transition-colors ${
+                fontSize === size
+                  ? 'bg-white/20 text-white'
+                  : 'bg-gray-800 text-gray-500 hover:bg-gray-700'
+              }`}
+            >
+              {size === 36 ? 'S' : size === 48 ? 'M' : 'L'}
+            </button>
+          ))}
+        </div>
+
         {/* Language direction */}
         <button
           onClick={handleToggleDirection}
