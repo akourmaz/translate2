@@ -3,17 +3,23 @@
 import { useRef, useEffect } from 'react';
 import { TextBlock } from '@/components/TextBlock';
 import { AnimatedText } from '@/components/AnimatedText';
+import { OriginalText } from '@/components/OriginalText';
 import type { TranscriptSegment } from '@/types';
 
+interface DisplaySegment extends TranscriptSegment {
+  original?: string;
+}
+
 interface LiveDisplayProps {
-  segments: TranscriptSegment[];
+  segments: DisplaySegment[];
   interimText: string;
   fontSize: number;
+  showOriginal?: boolean;
 }
 
 const MAX_VISIBLE = 5;
 
-export function LiveDisplay({ segments, interimText, fontSize }: LiveDisplayProps) {
+export function LiveDisplay({ segments, interimText, fontSize, showOriginal = false }: LiveDisplayProps) {
   const containerRef = useRef<HTMLDivElement>(null);
 
   // Auto-scroll to bottom when new content arrives
@@ -60,13 +66,20 @@ export function LiveDisplay({ segments, interimText, fontSize }: LiveDisplayProp
 
       {/* Translated segments */}
       {visibleSegments.map((segment, index) => (
-        <TextBlock
-          key={segment.id}
-          text={segment.text}
-          opacity={getOpacity(index, visibleSegments.length, !!interimText)}
-          isActive={index === visibleSegments.length - 1 && !interimText}
-          fontSize={fontSize}
-        />
+        <div key={segment.id}>
+          <TextBlock
+            text={segment.text}
+            opacity={getOpacity(index, visibleSegments.length, !!interimText)}
+            isActive={index === visibleSegments.length - 1 && !interimText}
+            fontSize={fontSize}
+          />
+          {showOriginal && segment.original && (
+            <OriginalText
+              text={segment.original}
+              visible={showOriginal}
+            />
+          )}
+        </div>
       ))}
 
       {/* Live streaming text */}
