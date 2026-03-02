@@ -67,8 +67,6 @@ export function useDeepgramSTT({
         interim_results: 'true',
         endpointing: '300',
         vad_events: 'true',
-        encoding: 'opus',
-        sample_rate: '48000',
       });
 
       const wsUrl = `wss://api.deepgram.com/v1/listen?${params.toString()}`;
