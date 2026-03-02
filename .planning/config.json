@@ -1,0 +1,22 @@
+{
+  "project": "transkrib2",
+  "milestone": 1,
+  "mode": "interactive",
+  "depth": "standard",
+  "model_profile": "balanced",
+  "workflow": {
+    "research": true,
+    "plan_check": true,
+    "verifier": true,
+    "auto_advance": false
+  },
+  "parallelization": {
+    "enabled": true
+  },
+  "planning": {
+    "commit_docs": true
+  },
+  "git": {
+    "branching_strategy": "none"
+  }
+}
