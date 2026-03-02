@@ -3,26 +3,54 @@
 import { useState, useCallback, useRef } from 'react';
 import { useAudioCapture } from '@/hooks/useAudioCapture';
 import { useDeepgramSTT } from '@/hooks/useDeepgramSTT';
+import { useTranslation } from '@/hooks/useTranslation';
 import { TranscriptionView } from '@/components/TranscriptionView';
 import { StatusIndicator } from '@/components/StatusIndicator';
-import type { TranscriptSegment, LanguageDirection, ConnectionStatus } from '@/types';
+import type { TranscriptSegment, TranslatedSegment, LanguageDirection, ConnectionStatus } from '@/types';
 
 export default function Home() {
   const [segments, setSegments] = useState<TranscriptSegment[]>([]);
+  const [translatedSegments, setTranslatedSegments] = useState<TranslatedSegment[]>([]);
+  const [streamingText, setStreamingText] = useState<{ id: string; text: string } | null>(null);
   const [direction, setDirection] = useState<LanguageDirection>('ru-en');
   const [status, setStatus] = useState<ConnectionStatus>('idle');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const sourceLanguage = direction === 'ru-en' ? 'ru' : 'en';
+  const targetLanguage = direction === 'ru-en' ? 'en' : 'ru';
   const isRunning = useRef(false);
 
-  const handleFinal = useCallback((segment: TranscriptSegment) => {
-    setSegments((prev) => [...prev, segment]);
-  }, []);
-
-  const handleInterim = useCallback(() => {
+  // Translation callback: when a segment is fully translated
+  const handleTranslated = useCallback((segment: TranslatedSegment) => {
+    setTranslatedSegments((prev) => [...prev, segment]);
+    setStreamingText(null);
     setStatus('listening');
   }, []);
+
+  // Streaming update: live word-by-word translation
+  const handleStreamingUpdate = useCallback((_id: string, text: string) => {
+    setStreamingText({ id: _id, text });
+    setStatus('translating');
+  }, []);
+
+  const translation = useTranslation({
+    sourceLang: sourceLanguage,
+    targetLang: targetLanguage,
+    onTranslated: handleTranslated,
+    onStreamingUpdate: handleStreamingUpdate,
+  });
+
+  // When Deepgram finalizes a segment, send it for translation
+  const handleFinal = useCallback((segment: TranscriptSegment) => {
+    setSegments((prev) => [...prev, segment]);
+    translation.addSegment(segment);
+  }, [translation]);
+
+  const handleInterim = useCallback(() => {
+    if (status !== 'translating') {
+      setStatus('listening');
+    }
+  }, [status]);
 
   const deepgram = useDeepgramSTT({
     language: sourceLanguage,
@@ -49,6 +77,8 @@ export default function Home() {
     setErrorMsg(null);
     setStatus('connecting');
     setSegments([]);
+    setTranslatedSegments([]);
+    setStreamingText(null);
 
     try {
       await deepgram.connect();
@@ -63,10 +93,11 @@ export default function Home() {
 
   const handleStop = useCallback(() => {
     audio.stop();
+    translation.flush();
     deepgram.disconnect();
     setStatus('idle');
     isRunning.current = false;
-  }, [audio, deepgram]);
+  }, [audio, deepgram, translation]);
 
   const handleToggleDirection = useCallback(() => {
     if (status !== 'idle') return;
@@ -75,11 +106,22 @@ export default function Home() {
 
   const displayError = errorMsg || audio.error || deepgram.error;
 
+  // Build display segments: combine translated + streaming
+  const displaySegments = translatedSegments.map((s) => ({
+    id: s.id,
+    text: s.translated,
+    isFinal: true,
+    timestamp: s.timestamp,
+  }));
+
+  // Add streaming text as interim
+  const displayInterim = streamingText?.text || deepgram.interimText;
+
   return (
     <main className="relative min-h-screen flex flex-col">
       {/* Translation display area */}
       <div className="flex-1 flex items-end justify-center">
-        <TranscriptionView segments={segments} interimText={deepgram.interimText} />
+        <TranscriptionView segments={displaySegments} interimText={displayInterim} />
       </div>
 
       {/* Error message */}
